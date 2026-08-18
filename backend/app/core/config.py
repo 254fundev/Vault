@@ -1,5 +1,5 @@
-from pydantic import BaseSettings, AnyUrl
-from typing import Optional
+from pydantic import BaseSettings
+from typing import Optional, List, AnyUrl
 
 class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql+asyncpg://vault_user:password@postgres:5432/vault"
@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     MAX_UPLOAD_SIZE_MB: int = 100
 
     LLM_PROVIDER: str = "local"
+
+    # CORS
+    FRONTEND_CORS_ORIGINS: List[str] = ["http://localhost:3000"]
 
     class Config:
         env_file = ".env"
