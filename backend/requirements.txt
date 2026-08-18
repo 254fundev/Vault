@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+SQLAlchemy==2.0.19
+asyncpg
+alembic
+python-dotenv
+passlib[argon2]
+python-jose[cryptography]
+pydantic
+httpx
+pytest
+pytest-asyncio

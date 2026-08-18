@@ -1,0 +1,64 @@
+version: '3.8'
+services:
+  postgres:
+    image: ankane/pgvector:pg15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vault_user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: vault
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./storage/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vault_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://vault_user:password@postgres:5432/vault
+      - REDIS_URL=redis://redis:6379/0
+      - JWT_SECRET=replace-with-a-very-secret-value
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app/backend
+      - ./storage/uploads:/app/storage/uploads
+
+  frontend:
+    image: node:18
+    working_dir: /app/frontend
+    volumes:
+      - ./frontend:/app/frontend
+    ports:
+      - "3000:3000"
+    command: ["bash", "-lc", "cd frontend && npm install && npm run dev"]
+
+  worker:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./backend:/app/backend
+    command: ["sleep", "infinity"]
+
